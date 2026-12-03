@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Resolução acessível do desafio de HTML do Módulo 01 da DIO.me: história da Web, clientes e servidores, estrutura de documento, listas, links e referências.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>HTML I — Caderno de estudo | DIO.me</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      --paper: #f7f5ef;
+      --surface: #fffdf8;
+      --ink: #172825;
+      --muted: #40544f;
+      --accent: #0b5d50;
+      --accent-ink: #ffffff;
+      --focus: #0b4fa8;
+      --line: #7a8d87;
+      --surface-alt: #eef2ed;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgb(23 40 37 / 8%), 0 12px 30px rgb(23 40 37 / 6%);
+      accent-color: var(--accent);
+      scrollbar-color: var(--muted) var(--paper);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #101a19;
+        --surface: #182523;
+        --ink: #e8f0ec;
+        --muted: #b9cbc4;
+        --accent: #8ce0c4;
+        --accent-ink: #101a19;
+        --line: #719087;
+        --surface-alt: #1d2d2a;
+        --shadow: 0 1px 2px rgb(0 0 0 / 35%), 0 12px 30px rgb(0 0 0 / 25%);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --paper: light-dark(#f7f5ef, #101a19);
+        --surface: light-dark(#fffdf8, #182523);
+        --ink: light-dark(#172825, #e8f0ec);
+        --muted: light-dark(#40544f, #b9cbc4);
+        --accent: light-dark(#0b5d50, #8ce0c4);
+        --accent-ink: light-dark(#ffffff, #101a19);
+        --focus: light-dark(#0b4fa8, #9cc7ff);
+        --line: light-dark(#7a8d87, #719087);
+        --surface-alt: light-dark(#eef2ed, #1d2d2a);
+        --shadow: light-dark(
+          0 1px 2px rgb(23 40 37 / 8%), 0 12px 30px rgb(23 40 37 / 6%),
+          0 1px 2px rgb(0 0 0 / 35%), 0 12px 30px rgb(0 0 0 / 25%)
+        );
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      background: var(--paper);
+      scroll-behavior: smooth;
+      scroll-padding-block-start: 1.5rem;
+    }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      line-height: 1.65;
+      text-rendering: optimizeLegibility;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+      line-height: 1.2;
+      text-wrap: balance;
+      color: var(--ink);
+    }
+
+    h1 { font-size: clamp(2.25rem, 1.5rem + 3vw, 4rem); letter-spacing: -0.03em; margin: 0 0 1rem; }
+    h2 { font-size: clamp(1.6rem, 1.25rem + 1.5vw, 2.35rem); letter-spacing: -0.02em; margin: 0 0 0.75rem; }
+    h3 { font-size: 1.2rem; margin: 1.5rem 0 0.5rem; }
+    h4, h5, h6 { font-size: 1.05rem; margin: 1rem 0 0.4rem; }
+    p { margin: 0 0 1rem; max-width: 68ch; }
+    ul, ol { padding-inline-start: 1.4rem; }
+    li { margin-block: 0.35rem; }
+    a { color: var(--accent); text-decoration-thickness: 0.08em; text-underline-offset: 0.18em; }
+    a:hover { text-decoration-thickness: 0.16em; }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+    hr { border: 0; border-block-start: 1px solid var(--line); margin: 2.5rem 0; }
+    mark { background: var(--surface-alt); color: var(--ink); padding: 0 0.2em; border-radius: 3px; }
+    u { text-decoration-style: dotted; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+    abbr[title] { text-decoration: underline dotted; cursor: help; }
+    sub, sup { font-size: 0.75em; line-height: 0; }
+
+    .sr-only {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .skip-link {
+      position: fixed;
+      inset-block-start: 0.5rem;
+      inset-inline-start: 0.5rem;
+      z-index: 10;
+      transform: translateY(-200%);
+      background: var(--accent);
+      color: var(--accent-ink);
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      font-weight: 700;
+    }
+    .skip-link:focus { transform: translateY(0); }
+
+    .wrap { inline-size: min(100% - 2rem, 1120px); margin-inline: auto; }
+
+    .site-header { border-block-end: 1px solid var(--line); background: var(--paper); }
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem 1.5rem;
+      padding-block: 1rem;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      text-decoration: none;
+      color: var(--ink);
+    }
+    .brand::before {
+      content: "";
+      inline-size: 0.85rem;
+      block-size: 0.85rem;
+      border-radius: 3px;
+      background: var(--accent);
+      transform: rotate(45deg);
+    }
+    .brand small { color: var(--muted); font-weight: 500; }
+    .site-nav ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem 1rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .site-nav a {
+      display: inline-block;
+      min-block-size: 2.75rem;
+      padding: 0.55rem 0.25rem;
+      color: var(--ink);
+      text-decoration-color: var(--line);
+    }
+    .site-nav a[aria-current="page"] { font-weight: 800; text-decoration-color: var(--accent); text-decoration-thickness: 0.18em; }
+
+    .hero { padding-block: clamp(2.5rem, 5vw, 5rem) 1.5rem; }
+    .eyebrow {
+      display: inline-block;
+      margin: 0 0 1rem;
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 0.85rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .lead { font-size: 1.2em; max-width: 62ch; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; color: var(--muted); font-size: 0.9rem; }
+
+    main section { padding-block: 2.5rem; border-block-start: 1px solid var(--line); }
+    .intro { color: var(--muted); }
+    .back-link { display: inline-block; margin-block-start: 1.5rem; font-size: 0.9rem; }
+
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1rem; margin-block: 1.5rem; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: clamp(1rem, 2vw, 1.5rem);
+      box-shadow: var(--shadow);
+    }
+    .card h3 { margin-block-start: 0; }
+    .card p:last-child { margin-block-end: 0; }
+    .card small { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+    .timeline { list-style: none; padding: 0; margin: 1.5rem 0; display: grid; gap: 1rem; }
+    .timeline li {
+      position: relative;
+      padding-inline-start: 1.5rem;
+      border-inline-start: 2px solid var(--line);
+    }
+    .timeline li::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: -0.44rem;
+      inset-block-start: 0.55rem;
+      inline-size: 0.7rem;
+      block-size: 0.7rem;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .timeline h3 { margin: 0; }
+    .timeline p { margin-block: 0.35rem; }
+
+    figure { margin: 1.5rem 0; }
+    figcaption { color: var(--muted); font-size: 0.9rem; margin-block-start: 0.5rem; }
+    blockquote {
+      margin: 0;
+      padding: 1rem 1.25rem;
+      border-inline-start: 4px solid var(--accent);
+      background: var(--surface);
+      border-radius: 0 var(--radius) var(--radius) 0;
+    }
+    blockquote p:last-child { margin-block-end: 0; }
+
+    pre {
+      overflow: auto;
+      margin: 0;
+      padding: 1rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+    code { font-family: ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas, monospace; }
+    p code, li code, td code { background: var(--surface-alt); padding: 0.1em 0.3em; border-radius: 4px; font-size: 0.9em; }
+
+    details {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 0.75rem 1rem;
+      margin-block: 0.75rem;
+    }
+    summary { cursor: pointer; font-weight: 700; min-block-size: 2.75rem; padding-block: 0.35rem; }
+    details[open] summary { margin-block-end: 0.75rem; }
+    details p:last-child { margin-block-end: 0; }
+
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(32rem, 75dvh);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      container-type: inline-size;
+    }
+    table { border-collapse: separate; border-spacing: 0; inline-size: 100%; background: var(--surface); }
+    caption { text-align: start; padding: 0.85rem 1rem; font-weight: 700; background: var(--surface-alt); }
+    th, td { padding: 0.7rem 1rem; border-block-end: 1px solid var(--line); text-align: start; vertical-align: top; }
+    thead th {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background: var(--surface-alt);
+      white-space: nowrap;
+    }
+    tbody th { position: sticky; inset-inline-start: 0; z-index: 1; background: var(--surface); white-space: nowrap; }
+    thead th:first-child { z-index: 3; }
+    tbody tr:last-child th, tbody tr:last-child td { border-block-end: 0; }
+
+    .references li a { font-weight: 650; }
+    .site-footer { border-block-start: 1px solid var(--line); padding-block: 2rem 3rem; margin-block-start: 2rem; }
+    .site-footer p { margin-block-end: 0.25rem; color: var(--muted); font-size: 0.9rem; }
+
+    @media (max-width: 40rem) {
+      .header-inner { align-items: flex-start; }
+      .site-nav ul { gap: 0.2rem 0.9rem; }
+    }
+
+    @media (prefers-contrast: more) {
+      :root { --line: var(--ink); }
+      .card, details, .table-wrapper { border-width: 2px; }
+    }
+
+    @media (forced-colors: active) {
+      .brand::before, .timeline li::before { forced-color-adjust: none; background: CanvasText; }
+      .site-nav a[aria-current="page"] { outline: 2px solid CanvasText; outline-offset: 2px; }
+      thead th, tbody th { background: Canvas; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo principal</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#inicio">HTML I <small>· Caderno de estudo</small></a>
+      <nav class="site-nav" id="indice" aria-label="Navegação principal">
+        <ul>
+          <li><a href="#historia" aria-current="page">História</a></li>
+          <li><a href="#clientes">Clientes e servidores</a></li>
+          <li><a href="#estrutura">Estrutura</a></li>
+          <li><a href="#listas">Listas e links</a></li>
+          <li><a href="#ferramentas">Ferramentas</a></li>
+          <li><a href="#referencias">Referências</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo" class="wrap">
+    <section class="hero" aria-labelledby="inicio">
+      <h1 id="inicio" tabindex="-1">Primeiros passos com HTML, sem mistério.</h1>
+      <p class="eyebrow">Trilha HTML · Módulo 01</p>
+      <p class="lead">Aqui a teoria do primeiro módulo da DIO.me vira <mark>uma página que você pode navegar, ouvir e examinar</mark>: do documento mínimo ao significado de cada tag.</p>
+      <div class="hero-meta">
+        <span>Estrutura semântica</span>
+        <span>Acessibilidade WCAG 2.2 AA</span>
+        <span>Tema claro e escuro</span>
+      </div>
+      <hr>
+    </section>
+
+    <section id="historia" aria-labelledby="historia-titulo">
+      <h2 id="historia-titulo">História dos computadores</h2>
+      <p class="intro">Antes de escrever a primeira tag, vale entender o caminho que levou de máquinas que calculavam a uma rede de documentos conectados por links.</p>
+      <figure>
+        <blockquote cite="trilha-html-modulo-1/README.md">
+          <p>“A ideia deste desafio é elaborar um website, utilizando uma estrutura bem básica, utilizando tags aprendidas durante as aulas práticas até então.”</p>
+        </blockquote>
+        <figcaption><cite>Enunciado do Módulo 01</cite> — trilha HTML da DIO.me.</figcaption>
+      </figure>
+
+      <ol class="timeline">
+        <li>
+          <h3>1946 · A computação eletrônica</h3>
+          <p>Máquinas como o ENIAC realizavam cálculos com válvulas e ocupavam salas inteiras. A computação ainda era um assunto de laboratório.</p>
+          <small>Marco: a automação de cálculos.</small>
+        </li>
+        <li>
+          <h3>1969 · <abbr title="Advanced Research Projects Agency Network">ARPANET</abbr></h3>
+          <p>A primeira rede de computadores mostrou que máquinas separadas podiam trocar mensagens. É a raiz da ideia de <strong>rede</strong>.</p>
+          <small>Marco: a comunicação entre máquinas.</small>
+        </li>
+        <li>
+          <h3>1989 · <abbr title="World Wide Web">WWW</abbr></h3>
+          <p>Tim Berners-Lee propôs um sistema de documentos hipertecnológicos no CERN: a World Wide Web. <mark>Web e internet não são a mesma coisa</mark> — a Web roda sobre a internet.</p>
+          <small>Marco: documentos conectados por links.</small>
+        </li>
+      </ol>
+      <a class="back-link" href="#indice">↑ Voltar ao índice</a>
+    </section>
+
+    <section id="clientes" aria-labelledby="clientes-titulo">
+      <h2 id="clientes-titulo">O que são <i>clients</i> e <i>servers</i>?</h2>
+      <p class="intro">Uma página não “vive” no seu computador: ela é entregue por um servidor e interpretada por um cliente. Entender esse par torna muito mais claro o que o HTML faz.</p>
+      <div class="card-grid">
+        <article class="card">
+          <h3><i>Client</i> — cliente</h3>
+          <p>É o programa que pede e mostra o documento: um navegador no celular, no computador ou um leitor de tela que o acompanha.</p>
+          <p><u>Cliente</u> aqui é uma anotação de termo em estudo; o sublinhado pontilhado não é um link.</p>
+        </article>
+        <article class="card">
+          <h3><i>Server</i> — servidor</h3>
+          <p>É o computador que guarda os arquivos e responde às requisições. Ele envia o HTML, o CSS e os demais recursos pela rede.</p>
+          <p><small>Resposta típica: código 200 quando tudo chega bem.</small></p>
+        </article>
+      </div>
+      <p>Na prática, o cliente interpreta a marcação e constrói a árvore de acessibilidade. Por isso, <strong>escrever HTML semântico é uma decisão de interface</strong>, não apenas de organização de arquivos.</p>
+      <a class="back-link" href="#indice">↑ Voltar ao índice</a>
+    </section>
+
+    <section id="estrutura" aria-labelledby="estrutura-titulo">
+      <h2 id="estrutura-titulo">Como é uma estrutura básica de um HTML?</h2>
+      <p class="intro">Todo documento começa com a declaração de tipo, o elemento raiz com idioma e uma cabeça com metadados antes do corpo visível.</p>
+
+      <h3>Documento, cabeça e corpo</h3>
+      <p><code>&lt;!DOCTYPE html&gt;</code> evita o modo quirks. O <code>&lt;html lang="pt-BR"&gt;</code> diz aos leitores de tela como pronunciar o conteúdo, e <code>&lt;head&gt;</code> descreve a página; <code>&lt;body&gt;</code> contém o que a pessoa encontra.</p>
+
+      <h4>Metadados essenciais</h4>
+      <p><code>charset</code> garante os acentos, <code>title</code> nomeia a aba e <code>description</code> resume a página para mecanismos de busca e compartilhamento.</p>
+
+      <h5>Viewport e zoom</h5>
+      <p><code>width=device-width, initial-scale=1</code> faz o layout respeitar a largura do aparelho. <strong>Nunca desabilite o zoom</strong>: ampliar o texto é um recurso de acessibilidade.</p>
+
+      <h6>Exemplo comentado</h6>
+      <figure>
+        <figcaption id="codigo-base-legenda">Documento mínimo, com as partes nomeadas.</figcaption>
+        <pre role="region" aria-labelledby="codigo-base-legenda" tabindex="0"><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="pt-BR"&gt;
+  &lt;head&gt;
+    &lt;meta charset="utf-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+    &lt;title&gt;Minha primeira página&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;Olá, Web!&lt;/h1&gt;
+    &lt;p&gt;Primeiro parágrafo.&lt;/p&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </figure>
+      <p>Observe a hierarquia: um único <code>&lt;h1&gt;</code>, depois <code>&lt;h2&gt;</code>, <code>&lt;h3&gt;</code> e assim por diante, sem pular níveis. Leitores de tela navegam por essa estrutura.</p>
+      <a class="back-link" href="#indice">↑ Voltar ao índice</a>
+    </section>
+
+    <section id="listas" aria-labelledby="listas-titulo">
+      <h2 id="listas-titulo">Listas ordenadas, não ordenadas e links</h2>
+      <p class="intro">A escolha entre <code>&lt;ol&gt;</code> e <code>&lt;ul&gt;</code> comunica se a ordem carrega significado. Já o <code>&lt;a&gt;</code> só deve ser usado quando há de fato um destino.</p>
+      <div class="card-grid">
+        <article class="card">
+          <h3>Lista ordenada</h3>
+          <p>Use quando a sequência importa, como nas etapas abaixo:</p>
+          <ol>
+            <li>Escrever o documento.</li>
+            <li>Nomear as seções com títulos.</li>
+            <li>Testar no navegador e com teclado.</li>
+          </ol>
+        </article>
+        <article class="card">
+          <h3>Lista não ordenada</h3>
+          <p>Use quando a ordem é irrelevante, como nesta coleção:</p>
+          <ul>
+            <li><code>&lt;header&gt;</code> e <code>&lt;footer&gt;</code></li>
+            <li><code>&lt;nav&gt;</code> e <code>&lt;main&gt;</code></li>
+            <li><code>&lt;article&gt;</code> e <code>&lt;section&gt;</code></li>
+          </ul>
+        </article>
+      </div>
+      <h3>Âncoras e referências</h3>
+      <p>Links internos usam <code>href="#id"</code>. Para abrir um site externo em outra aba, use <code>target="_blank"</code> junto de <code>rel="noopener noreferrer"</code> e avise a pessoa no texto do link.</p>
+      <ul>
+        <li><a href="#historia">Voltar à história dos computadores</a> (nesta página)</li>
+        <li><a href="https://developer.mozilla.org/pt-BR/docs/Web/HTML/Guides/HTML_basics" target="_blank" rel="noopener noreferrer">MDN: noções básicas de HTML<span class="sr-only"> (abre em nova aba)</span></a></li>
+        <li><a href="https://html.spec.whatwg.org/multipage/" target="_blank" rel="noopener noreferrer">HTML Living Standard<span class="sr-only"> (abre em nova aba)</span></a></li>
+      </ul>
+      <a class="back-link" href="#indice">↑ Voltar ao índice</a>
+    </section>
+
+    <section id="ferramentas" aria-labelledby="ferramentas-titulo">
+      <h2 id="ferramentas-titulo">Caixa de ferramentas do módulo</h2>
+      <p class="intro">Cada elemento existe para um tipo de significado. A tabela resume o que foi visto nas aulas e o que a especificação recomenda hoje.</p>
+
+      <div class="table-wrapper" role="region" aria-labelledby="tabela-tags-legenda" tabindex="0">
+        <table>
+          <caption id="tabela-tags-legenda">Elementos do Módulo 01 e seu uso</caption>
+          <thead>
+            <tr>
+              <th scope="col">Elemento</th>
+              <th scope="col">Para que serve</th>
+              <th scope="col">Exemplo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row"><code>&lt;h1&gt;…&lt;h6&gt;</code></th><td>Hierarquia de títulos</td><td><code>&lt;h2&gt;História&lt;/h2&gt;</code></td></tr>
+            <tr><th scope="row"><code>&lt;p&gt;</code></th><td>Parágrafo de texto</td><td><code>&lt;p&gt;Olá, Web!&lt;/p&gt;</code></td></tr>
+            <tr><th scope="row"><code>&lt;strong&gt;</code>, <code>&lt;mark&gt;</code></th><td>Importância e destaque</td><td><strong>Forte</strong> e <mark>marcado</mark></td></tr>
+            <tr><th scope="row"><code>&lt;i&gt;</code>, <code>&lt;u&gt;</code>, <code>&lt;small&gt;</code></th><td>Termos, anotações e texto menor</td><td><i>client</i>, <u>termo</u>, <small>nota</small></td></tr>
+            <tr><th scope="row"><code>&lt;ol&gt;</code>, <code>&lt;ul&gt;</code>, <code>&lt;li&gt;</code></th><td>Listas e seus itens</td><td><code>&lt;li&gt;item&lt;/li&gt;</code></td></tr>
+            <tr><th scope="row"><code>&lt;a&gt;</code></th><td>Navegação para outro destino</td><td><code>href="#indice"</code></td></tr>
+            <tr><th scope="row"><code>&lt;hr&gt;</code></th><td>Separação temática</td><td>Linha entre seções</td></tr>
+            <tr><th scope="row"><code>&lt;sub&gt;</code>, <code>&lt;sup&gt;</code></th><td>Índice e expoente</td><td>H<sub>2</sub>O · 2<sup>10</sup></td></tr>
+            <tr><th scope="row"><code>&lt;blockquote&gt;</code></th><td>Citação de outra fonte</td><td><code>cite="…"</code></td></tr>
+            <tr><th scope="row"><code>&lt;del&gt;</code>, <code>&lt;ins&gt;</code></th><td>Exclusão e inclusão revisadas</td><td><del>&lt;font&gt;</del> <ins>CSS</ins></td></tr>
+            <tr><th scope="row"><code>&lt;abbr&gt;</code></th><td>Abreviação com explicação</td><td><abbr title="World Wide Web">WWW</abbr></td></tr>
+            <tr><th scope="row"><del><code>&lt;font&gt;</code></del></th><td><del>Estilo visual no HTML</del> <ins>Use CSS</ins></td><td><code>color: var(--accent)</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><small><code>&lt;font&gt;</code> aparece em material antigo, mas está obsoleto: a cor e a fonte são decisões de apresentação e pertencem ao CSS. A tabela mantém o registro com <code>&lt;del&gt;</code> para mostrar a substituição.</small></p>
+
+      <h3>Exemplos em contexto</h3>
+      <p>Abra cada item: o conteúdo usa as tags explicadas acima em situações reais de escrita.</p>
+      <section aria-labelledby="acordeoes-titulo">
+        <h4 id="acordeoes-titulo">Leituras rápidas</h4>
+        <details name="modulo1">
+          <summary>Ênfase, marcação e anotação</summary>
+          <p><strong>Importante:</strong> <code>&lt;strong&gt;</code> muda o peso semântico; <mark><code>&lt;mark&gt;</code></mark> destaca uma passagem relevante; <u><code>&lt;u&gt;</code></u> anota um termo sem transformá-lo em link; <i><code>&lt;i&gt;</code></i> marca uma voz ou termo técnico.</p>
+        </details>
+        <details name="modulo1">
+          <summary>Números e química com significado</summary>
+          <p>Água é H<sub>2</sub>O: o 2 é índice. Um kilobyte binário equivale a 2<sup>10</sup> bytes: o 10 é expoente. <code>&lt;sub&gt;</code> e <code>&lt;sup&gt;</code> comunicam isso melhor do que reduzir a fonte na mão.</p>
+        </details>
+        <details name="modulo1">
+          <summary>Uma citação com fonte</summary>
+          <figure>
+            <blockquote cite="trilha-html-modulo-1/README.md">
+              <p>“Não esqueça também de colocar o link para voltar até o índice. (Lembra das âncoras?)”</p>
+            </blockquote>
+            <figcaption><cite>Instrução do desafio</cite>, Módulo 01.</figcaption>
+          </figure>
+          <p>É por isso que cada seção desta página termina com um link de volta ao índice.</p>
+        </details>
+      </section>
+      <a class="back-link" href="#indice">↑ Voltar ao índice</a>
+    </section>
+
+    <section id="referencias" class="references" aria-labelledby="referencias-titulo">
+      <h2 id="referencias-titulo">Links de referências</h2>
+      <p class="intro">Documentação para continuar depois do Módulo 01. Todos os links externos abrem em nova aba.</p>
+      <ul>
+        <li><a href="https://dio.me/" target="_blank" rel="noopener noreferrer">DIO.me<span class="sr-only"> (abre em nova aba)</span></a> — a trilha original.</li>
+        <li><a href="https://developer.mozilla.org/pt-BR/docs/Web/HTML" target="_blank" rel="noopener noreferrer">MDN Web Docs: HTML<span class="sr-only"> (abre em nova aba)</span></a> — guias e referência de elementos.</li>
+        <li><a href="https://www.w3.org/WAI/WCAG22/quickref/" target="_blank" rel="noopener noreferrer">WCAG 2.2 — quick reference<span class="sr-only"> (abre em nova aba)</span></a> — critérios de acessibilidade.</li>
+        <li><a href="https://html.spec.whatwg.org/multipage/" target="_blank" rel="noopener noreferrer">HTML Living Standard<span class="sr-only"> (abre em nova aba)</span></a> — a especificação viva.</li>
+      </ul>
+      <a class="back-link" href="#indice">↑ Voltar ao índice</a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Resolução do desafio — Trilha HTML, Módulo 01 · DIO.me.</p>
+      <p>Conteúdo escrito em português do Brasil. Navegue com Tab, use Enter para seguir links e Space para abrir os resumos.</p>
+    </div>
+  </footer>
+</body>
+</html>
